@@ -4,6 +4,8 @@ import { jsPDF } from "jspdf";
 import { Download, FileText, Loader2, Eye, Archive } from "lucide-react";
 import type { TextLayer, CsvRow } from "../types";
 import { renderCertificate, loadImage } from "../renderCertificate";
+import { Button } from "./ui/button";
+import { Slider } from "./ui/slider";
 
 interface Props {
   templateUrl: string | null;
@@ -117,38 +119,45 @@ export default function ExportPanel({
 
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
-        <Download className="inline-block w-4 h-4 mr-1 -mt-0.5" />
+      <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide flex items-center">
+        <Download className="w-4 h-4 mr-2" />
         Export
       </h2>
 
       {/* Preview row selector */}
       {csvData.length > 0 && (
-        <div>
-          <label className="text-xs text-gray-500 mb-0.5 block">Preview Row</label>
-          <div className="flex items-center gap-2">
-            <input
-              type="range"
+        <div className="space-y-1.5">
+          <label className="text-xs text-muted-foreground">Preview Row</label>
+          <div className="flex items-center gap-3">
+            <Slider
               min={0}
               max={csvData.length - 1}
-              value={previewRow}
-              onChange={(e) => onPreviewRowChange(Number(e.target.value))}
+              step={1}
+              value={[isNaN(previewRow) ? 0 : previewRow]}
+              onValueChange={(vals) => {
+                const newVal = Array.isArray(vals) ? vals[0] : vals;
+                const parsed = Number(newVal);
+                onPreviewRowChange(isNaN(parsed) ? 0 : parsed);
+              }}
               className="flex-1"
             />
-            <span className="text-xs text-gray-600 w-8 text-center">{previewRow + 1}</span>
+            <span className="text-xs text-muted-foreground w-8 text-center">
+              {(isNaN(previewRow) ? 0 : previewRow) + 1}
+            </span>
           </div>
         </div>
       )}
 
       {/* Preview button */}
-      <button
+      <Button
         disabled={!templateUrl}
         onClick={generatePreview}
-        className="w-full flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 disabled:opacity-40 disabled:cursor-not-allowed text-gray-700 text-sm font-medium rounded-xl px-4 py-2.5 cursor-pointer transition-colors"
+        variant="secondary"
+        className="w-full text-sm font-medium"
       >
-        <Eye className="w-4 h-4" />
+        <Eye className="w-4 h-4 mr-2" />
         Generate Preview
-      </button>
+      </Button>
 
       {/* Preview image */}
       {previewUrl && (
@@ -161,22 +170,22 @@ export default function ExportPanel({
 
       {/* Export buttons */}
       <div className="grid grid-cols-2 gap-2">
-        <button
+        <Button
           disabled={!canGenerate || exporting}
           onClick={exportZip}
-          className="flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-xl px-3 py-2.5 cursor-pointer transition-colors"
+          className="text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white"
         >
-          {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Archive className="w-4 h-4" />}
+          {exporting ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Archive className="w-4 h-4 mr-1.5" />}
           ZIP PDF
-        </button>
-        <button
+        </Button>
+        <Button
           disabled={!canGenerate || exporting}
           onClick={exportPdf}
-          className="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium rounded-xl px-3 py-2.5 cursor-pointer transition-colors"
+          className="text-sm font-medium bg-tranparent border border-gray-600  text-black"
         >
-          {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
+          {exporting ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <FileText className="w-4 h-4 mr-1.5" />}
           Single PDF
-        </button>
+        </Button>
       </div>
 
       {/* Progress bar */}

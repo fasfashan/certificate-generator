@@ -1,5 +1,15 @@
 import { type TextLayer, FONT_FAMILIES } from "../types";
 import { Trash2, GripVertical, Type, Bold } from "lucide-react";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { Button } from "./ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
 
 interface Props {
   layer: TextLayer;
@@ -13,86 +23,97 @@ export default function LayerControls({ layer, csvColumns, onChange, onRemove }:
     onChange({ ...layer, [key]: value });
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-3 space-y-3 shadow-sm">
+    <div className="bg-white border rounded-xl p-3 space-y-3 shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <GripVertical className="w-4 h-4 text-gray-400" />
-          <span className="text-sm font-semibold text-gray-700 truncate max-w-[140px]">
+        <div className="flex items-center gap-1.5 cursor-grab active:cursor-grabbing">
+          <GripVertical className="w-4 h-4 text-muted-foreground" />
+          <span className="text-sm font-semibold text-foreground truncate max-w-[140px]">
             {layer.label}
           </span>
         </div>
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onRemove}
-          className="text-red-400 hover:text-red-600 transition-colors cursor-pointer"
+          className="h-7 w-7 text-red-400 hover:text-red-600 hover:bg-red-50"
           title="Remove layer"
         >
           <Trash2 className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Text content */}
       <div>
-        <label className="text-xs text-gray-500 mb-0.5 block">
-          <Type className="inline w-3 h-3 mr-0.5 -mt-px" />
+        <Label className="text-xs text-muted-foreground mb-1 flex items-center font-normal">
+          <Type className="w-3 h-3 mr-1" />
           Default Text
-        </label>
-        <input
+        </Label>
+        <Input
           type="text"
           value={layer.text}
           onChange={(e) => set("text", e.target.value)}
-          className="w-full text-sm border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          className="h-8 text-xs"
         />
       </div>
 
       {/* CSV mapping */}
-      <div className="flex items-center gap-2">
-        <label className="flex items-center gap-1 text-xs text-gray-600 cursor-pointer select-none">
+      <div className="flex flex-col gap-2">
+        <Label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer font-normal select-none">
           <input
             type="checkbox"
             checked={layer.isCsvField}
             onChange={(e) => set("isCsvField", e.target.checked)}
-            className="rounded"
+            className="rounded border-gray-300 w-3.5 h-3.5 accent-primary"
           />
           Map to CSV column
-        </label>
+        </Label>
         {layer.isCsvField && (
-          <select
-            value={layer.csvColumn}
-            onChange={(e) => set("csvColumn", e.target.value)}
-            className="flex-1 text-xs border border-gray-200 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          <Select
+            value={layer.csvColumn || ""}
+            onValueChange={(value) => onChange({ ...layer, csvColumn: value as string })}
           >
-            <option value="">— Select column —</option>
-            {csvColumns.map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+            <SelectTrigger className="h-8 text-xs">
+              <SelectValue placeholder="— Select column —" />
+            </SelectTrigger>
+            <SelectContent>
+              {csvColumns.map((c) => (
+                <SelectItem key={c} value={c} className="text-xs">{c}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         )}
       </div>
 
       {/* Font family & size */}
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <label className="text-xs text-gray-500 mb-0.5 block">Font</label>
-          <select
-            value={layer.fontFamily}
-            onChange={(e) => set("fontFamily", e.target.value)}
-            className="w-full text-xs border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          <Label className="text-xs text-muted-foreground mb-1 block font-normal">Font</Label>
+          <Select
+            value={layer.fontFamily || ""}
+            onValueChange={(value) => onChange({ ...layer, fontFamily: value as string })}
           >
-            {FONT_FAMILIES.map((f) => (
-              <option key={f} value={f} style={{ fontFamily: f }}>{f}</option>
-            ))}
-          </select>
+            <SelectTrigger className="h-8 text-xs">
+              <SelectValue placeholder="Font" />
+            </SelectTrigger>
+            <SelectContent>
+              {FONT_FAMILIES.map((f) => (
+                <SelectItem key={f} value={f} style={{ fontFamily: f }} className="text-xs">
+                  {f}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <div>
-          <label className="text-xs text-gray-500 mb-0.5 block">Size (px)</label>
-          <input
+          <Label className="text-xs text-muted-foreground mb-1 block font-normal">Size (px)</Label>
+          <Input
             type="number"
             min={8}
             max={200}
             value={layer.fontSize}
             onChange={(e) => set("fontSize", Number(e.target.value))}
-            className="w-full text-xs border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="h-8 text-xs"
           />
         </div>
       </div>
@@ -100,49 +121,51 @@ export default function LayerControls({ layer, csvColumns, onChange, onRemove }:
       {/* Color, bold, alignment, maxWidth */}
       <div className="grid grid-cols-4 gap-2 items-end">
         <div>
-          <label className="text-xs text-gray-500 mb-0.5 block">Color</label>
-          <input
+          <Label className="text-xs text-muted-foreground mb-1 block font-normal">Color</Label>
+          <Input
             type="color"
             value={layer.color}
             onChange={(e) => set("color", e.target.value)}
-            className="w-full h-8 rounded-lg border border-gray-200 cursor-pointer"
+            className="h-8 p-1 w-full cursor-pointer"
           />
         </div>
         <div>
-          <label className="text-xs text-gray-500 mb-0.5 block">Bold</label>
-          <button
+          <Label className="text-xs text-muted-foreground mb-1 block font-normal text-center">Bold</Label>
+          <Button
+            variant={layer.bold ? "default" : "outline"}
+            size="sm"
             onClick={() => set("bold", !layer.bold)}
-            className={`w-full h-8 flex items-center justify-center rounded-lg border text-xs cursor-pointer transition-colors ${
-              layer.bold
-                ? "bg-indigo-100 border-indigo-400 text-indigo-700"
-                : "border-gray-200 text-gray-500 hover:bg-gray-50"
-            }`}
+            className="h-8 w-full p-0"
           >
             <Bold className="w-3.5 h-3.5" />
-          </button>
+          </Button>
         </div>
         <div>
-          <label className="text-xs text-gray-500 mb-0.5 block">Align</label>
-          <select
+          <Label className="text-xs text-muted-foreground mb-1 block font-normal">Align</Label>
+          <Select
             value={layer.align}
-            onChange={(e) => set("align", e.target.value as TextLayer["align"])}
-            className="w-full text-xs border border-gray-200 rounded-lg px-1 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            onValueChange={(value) => onChange({ ...layer, align: value as TextLayer["align"] })}
           >
-            <option value="left">Left</option>
-            <option value="center">Center</option>
-            <option value="right">Right</option>
-          </select>
+            <SelectTrigger className="h-8 text-xs px-2">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="left" className="text-xs">Left</SelectItem>
+              <SelectItem value="center" className="text-xs">Center</SelectItem>
+              <SelectItem value="right" className="text-xs">Right</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div>
-          <label className="text-xs text-gray-500 mb-0.5 block">Max W</label>
-          <input
+          <Label className="text-xs text-muted-foreground mb-1 block font-normal">Max W</Label>
+          <Input
             type="number"
             min={50}
             max={2000}
             step={10}
             value={layer.maxWidth}
             onChange={(e) => set("maxWidth", Number(e.target.value))}
-            className="w-full text-xs border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+            className="h-8 text-xs px-2"
           />
         </div>
       </div>

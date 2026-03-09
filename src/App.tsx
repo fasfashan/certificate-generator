@@ -7,6 +7,7 @@ import CsvUploader from "./components/CsvUploader";
 import ExportPanel from "./components/ExportPanel";
 import { createDefaultLayer } from "./types";
 import type { TextLayer, CsvRow } from "./types";
+import { Button } from "./components/ui/button";
 
 let layerCounter = 0;
 
@@ -63,58 +64,56 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col font-sans">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center gap-3 shadow-sm">
-        <Award className="w-7 h-7 text-indigo-600" />
-        <h1 className="text-lg font-bold text-gray-800 tracking-tight">
+      <header className="bg-background border-b px-6 py-3 flex items-center gap-3 shadow-sm z-10 sticky top-0">
+        <Award className="w-7 h-7 text-primary" />
+        <h1 className="text-lg font-bold tracking-tight">
           Certificate Generator
         </h1>
-        <span className="text-xs bg-indigo-100 text-indigo-700 font-medium px-2 py-0.5 rounded-full">
-          Client-Side
-        </span>
+
       </header>
 
       {/* Main Layout */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
-        <aside className="w-80 border-r border-gray-200 bg-white overflow-y-auto p-4 space-y-6 flex-shrink-0">
+        <aside className="w-80 border-r bg-background overflow-y-auto p-5 space-y-6 flex-shrink-0">
           <TemplateUploader templateUrl={templateUrl} onTemplateLoad={setTemplateUrl} />
 
           {/* Layer list */}
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+              <h2 className="text-sm font-semibold text-foreground uppercase tracking-wide">
                 Text Layers
               </h2>
-              <button
+              <Button
                 onClick={addLayer}
                 disabled={!templateUrl}
-                className="flex items-center gap-1 text-xs bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium rounded-lg px-2.5 py-1.5 cursor-pointer transition-colors"
+                size="sm"
+                className="h-7 text-xs px-2.5"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5 mr-1" />
                 Add
-              </button>
+              </Button>
             </div>
 
             {layers.length === 0 && (
-              <p className="text-xs text-gray-400 text-center py-4">
+              <p className="text-xs text-muted-foreground text-center py-6 border border-dashed rounded-xl">
                 {templateUrl
                   ? 'Click "Add" to create a text layer'
                   : "Upload a template first"}
               </p>
             )}
 
-            <div className="space-y-2">
+            <div className="space-y-3">
               {layers.map((layer) => (
                 <div
                   key={layer.id}
                   onClick={() => setSelectedLayerId(layer.id)}
-                  className={`cursor-pointer rounded-xl transition-all ${
-                    selectedLayerId === layer.id
-                      ? "ring-2 ring-indigo-400"
-                      : ""
-                  }`}
+                  className={`cursor-pointer rounded-xl transition-all ${selectedLayerId === layer.id
+                    ? "ring-2 ring-primary ring-offset-2"
+                    : "opacity-80 hover:opacity-100"
+                    }`}
                 >
                   <LayerControls
                     layer={layer}
@@ -129,7 +128,7 @@ function App() {
         </aside>
 
         {/* Center — Canvas */}
-        <main className="flex-1 bg-gray-100 p-6 flex items-start justify-center overflow-auto">
+        <main className="flex-1 bg-muted/30 p-8 flex items-start justify-center overflow-auto relative">
           <CanvasEditor
             templateUrl={templateUrl}
             layers={layers}
@@ -140,7 +139,7 @@ function App() {
         </main>
 
         {/* Right Sidebar */}
-        <aside className="w-80 border-l border-gray-200 bg-white overflow-y-auto p-4 space-y-6 flex-shrink-0">
+        <aside className="w-80 border-l bg-background overflow-y-auto p-5 space-y-8 flex-shrink-0">
           <CsvUploader
             csvData={csvData}
             csvColumns={csvColumns}
