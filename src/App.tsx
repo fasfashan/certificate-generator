@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { Plus, Award } from "lucide-react";
+import { Plus } from "lucide-react";
 import TemplateUploader from "./components/TemplateUploader";
 import CanvasEditor from "./components/CanvasEditor";
 import LayerControls from "./components/LayerControls";
@@ -8,10 +8,15 @@ import ExportPanel from "./components/ExportPanel";
 import { createDefaultLayer } from "./types";
 import type { TextLayer, CsvRow } from "./types";
 import { Button } from "./components/ui/button";
+import Login from "./components/Login";
 
 let layerCounter = 0;
 
-function App() {
+interface AppProps {
+  setIsAuthenticated: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+function App({ setIsAuthenticated }: AppProps) {
   // Template
   const [templateUrl, setTemplateUrl] = useState<string | null>(null);
 
@@ -66,12 +71,23 @@ function App() {
   return (
     <div className="min-h-screen flex flex-col font-sans">
       {/* Header */}
-      <header className="bg-background border-b px-6 py-3 flex items-center gap-3 shadow-sm z-10 sticky top-0">
-        <Award className="w-7 h-7 text-primary" />
-        <h1 className="text-lg font-bold tracking-tight">
-          Certificate Generator
-        </h1>
-
+      <header className="bg-background border-b px-6 py-3 flex items-center justify-between shadow-sm z-10 sticky top-0">
+        <div className="flex items-center gap-3">
+          <img src="/logo.svg" alt="Murni Logo" className="h-7 w-auto" />
+          <h1 className="text-lg font-bold tracking-tight">
+            Certificate Generator
+          </h1>
+        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            localStorage.removeItem("auth");
+            setIsAuthenticated(false);
+          }}
+        >
+          Log out
+        </Button>
       </header>
 
       {/* Main Layout */}
@@ -160,5 +176,20 @@ function App() {
   );
 }
 
-export default App;
+export default function AppWrapper() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => localStorage.getItem("auth") === "true");
+
+  if (!isAuthenticated) {
+    return (
+      <Login
+        onLogin={() => {
+          localStorage.setItem("auth", "true");
+          setIsAuthenticated(true);
+        }}
+      />
+    );
+  }
+
+  return <App setIsAuthenticated={setIsAuthenticated} />;
+}
 
